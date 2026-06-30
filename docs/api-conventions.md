@@ -9,7 +9,7 @@ Stripe's public API; not formally compliant with any).
 - **Body:** plain JSON. Single resource → the object directly. Collection →
   `{ "data": [...], "meta": { "page", "per_page", "total" } }`.
 - **Naming:** snake_case fields. Timestamps are ISO-8601 UTC strings.
-- **Filtering/sorting/paging:** `?filter[...]`, `?sort=field|-field`, `?page=`, `?per_page=`.
+- **Filtering/sorting/paging:** simple scalar filters as flat query params (e.g. `?status=published&property_id=1&from=…&to=…`), matching each resource's documented params; `?sort=field|-field`; `?page=` / `?per_page=`. Reserve bracketed `?filter[...]` for resources that need structured or multi-value filters.
 - **Errors:** RFC 9457 Problem Details, `application/problem+json`:
   `{ "type", "title", "status", "detail", "errors": [{ "pointer", "detail" }] }`.
 - **Status codes:** 200 ok · 201 created · 204 no content · 401 unauthenticated ·
