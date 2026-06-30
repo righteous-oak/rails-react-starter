@@ -57,6 +57,10 @@ Every item above is explicitly covered by this design.
 Redis stays for cache and rack-attack even though Solid Queue removes the job-queue
 dependency on it.
 
+**Kamal** is not bolted on at the end: Rails 8's `rails new` already scaffolds
+`config/deploy.yml` + `Dockerfile` (kept as-is in Milestone 1). Milestone 2 *finalizes* the
+deploy config — registry, secrets, and Postgres/Redis accessories.
+
 ### Frontend (full rewrite: Vue/Nuxt → React)
 
 | Concern | aroma_forge | This starter |
@@ -235,21 +239,26 @@ package workspace), matching aroma_forge's architecture rule.
 
 - **Backend:** RSpec request specs (which double as rswag contract tests), policy specs
   (Action Policy), model specs; FactoryBot factories; brakeman + standardrb.
-- **Frontend:** Vitest + React Testing Library for components/hooks; MSW for API mocking
-  (handlers derived from the OpenAPI contract); Playwright for e2e smoke (page renders +
-  route guards, tolerant of a missing backend like aroma_forge's smoke test).
+- **Frontend:** Vitest + React Testing Library for components/hooks; **MSW as a first-class
+  layer** — its request handlers are generated/derived from the OpenAPI contract (kept
+  contract-true) and shared between Vitest and `pnpm dev`, so the frontend runs and is
+  testable without a live backend (mirroring how aroma_forge's smoke tests tolerated a
+  missing API); Playwright for e2e smoke (page renders + route guards). MSW gets a dedicated
+  setup task in the frontend plan, not a buried bullet.
 - **Repo gate:** `scripts/check.sh` runs both sides' lint + test.
 
 ## 9. Build order (basis for the implementation plan)
 
 1. **Repo scaffold** — directories, `mise`, docker-compose, `AGENTS.md` / `CLAUDE.md`,
    `scripts/check.sh`, `docs/api-conventions.md`.
-2. **Backend** — `rails new` API → swaps (Solid Queue, Action Policy, Alba) → Devise +
-   rolify → domain (Organization, Property, Shift) → controllers + policies + serializers +
-   RFC 9457 error handling → RSpec + rswag (emits the OpenAPI spec) → Avo → Kamal config.
+2. **Backend** — `rails new` API (its defaults already scaffold Kamal's `config/deploy.yml`
+   + `Dockerfile`) → swaps (Solid Queue, Action Policy, Alba) → Devise + rolify → domain
+   (Organization, Property, Shift) → controllers + policies + serializers + RFC 9457 error
+   handling → RSpec + rswag (emits the OpenAPI spec) → Avo → **finalize Kamal deploy config**.
 3. **Frontend** — Vite/React scaffold → Tailwind v4 + tokens + shadcn → `gen:api` pipeline →
-   transport + CSRF + auth → Nanostores + TanStack Query → RHF forms → screens →
-   Vitest/MSW/Playwright.
+   transport + CSRF + auth → Nanostores + TanStack Query → RHF forms → screens → test harness
+   (Vitest + RTL, **MSW handlers derived from the OpenAPI contract** shared by tests and dev,
+   Playwright e2e).
 4. **End-to-end wire-up** — run both apps together; verify auth + a full Property/Shift CRUD
    round-trip through the generated client; finalize `scripts/check.sh`.
 

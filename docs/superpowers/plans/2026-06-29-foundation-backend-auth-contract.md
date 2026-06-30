@@ -173,7 +173,7 @@ Run (from repo root):
 ```bash
 mise exec -- rails new backend --api --database=postgresql --skip-test
 ```
-(Keep the Rails 8 defaults: Solid Queue/Cache/Cable, Kamal `config/deploy.yml`, `Dockerfile`, Propshaft. `--skip-test` skips minitest; we use RSpec.)
+(Keep the Rails 8 defaults: Solid Queue/Cache/Cable, **Kamal `config/deploy.yml` + `Dockerfile`** — this is our Kamal scaffold; it is *finalized* (registry, secrets, Postgres/Redis accessories) in Plan 2, not removed — Propshaft. `--skip-test` skips minitest; we use RSpec.)
 
 - [ ] **Step 2: Add the gems**
 
@@ -1386,7 +1386,10 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 - rack-attack/rack-cors security pass (§11) → Task 12. ✅
 - CI early + opinionated (§11) → Task 13. ✅
 - TECH_STACK convention encoded in AGENTS.md (§12) → Task 1 Step 4. ✅
-- **Deferred to later plans (by design):** Kamal config tuning, Avo admin, Pagy + collection envelope, the Organization/Property/Shift domain (Plan 2); the entire `web/` app (Plans 3–4).
+- **Deferred to later plans (by design):**
+  - Kamal **deploy-config finalization** — the `config/deploy.yml` + `Dockerfile` are scaffolded *here* in Task 2 via `rails new`; registry/secrets/Postgres+Redis accessories land in Plan 2.
+  - Avo admin, Pagy + the collection `{ data, meta }` envelope, and the Organization/Property/Shift domain → Plan 2.
+  - The entire `web/` app — including **MSW (request handlers derived from the OpenAPI contract), Vitest, and Playwright** → Plans 3–4. MSW is intentionally *not* in Plan 1: there is no `web/` app to mock against yet, so adding it here would be premature.
 
 **Placeholder scan:** No TBD/TODO. The Task 8 routes "stub" for `users/me` is intentional and fully shown; it is replaced in Task 10. Every code step shows real code.
 
