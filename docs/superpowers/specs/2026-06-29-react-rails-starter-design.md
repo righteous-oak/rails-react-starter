@@ -274,3 +274,34 @@ package workspace), matching aroma_forge's architecture rule.
 | shadcn / Radix | §6 UI |
 | Vitest / Playwright / MSW | §8 |
 | React 19 | §3, §6 |
+
+## 11. Build approach (replicated from aroma_forge)
+
+aroma_forge's commit history is noisy, but the *assembly approach* is deliberate and worth
+copying. The implementation plan mirrors it:
+
+- **Plan-doc + brief red-team per milestone, then execute.** Each milestone gets a short
+  written plan and an adversarial "what could go wrong" pass before coding.
+- **Ordered layering** (the §9 build order is the same shape aroma_forge used): monorepo
+  scaffold + toolchain → Rails API + DB + jobs + Docker → admin (Avo) + roles → API surface
+  (sessions, CSRF, **rswag/OpenAPI**) → frontend scaffold + auth (client, CSRF dedup, route
+  guard) → hardening (rate-limit, e2e) → feature resources (the Property/Shift CRUD) →
+  design-system + docs/guardrails polish.
+- **CI early and opinionated:** path-filtered backend/web pipelines, standardrb, brakeman,
+  **an OpenAPI drift gate** (fail if the committed `swagger.yaml` is stale), and e2e.
+- **LLM-dev affordances baked in:** `AGENTS.md`, `AGENT_MAP.md`, area `CLAUDE.md`,
+  README-as-starter-guide, dev guardrails, and a `scripts/check.sh` gate.
+- **Security as a discrete pass:** CSRF, login rate-limiting, session-hijack / ID-enumeration
+  hardening.
+- **A reference CRUD resource + `examples/` components** as the copyable pattern (here:
+  Property/Shift instead of Document).
+
+## 12. Living docs: TECH_STACK.md
+
+`TECH_STACK.md` (repo root) is a **living document**. Top = a terse tool list; below =
+per-tool deep dives of the key concepts / sub-tools / specifics a developer should master.
+
+**Convention (encoded in `AGENTS.md`/`CLAUDE.md` during Milestone 1):** whenever a new tool
+or technology is introduced to the codebase, the same change set must amend `TECH_STACK.md`
+— one line in the summary list plus a deep-dive section. New tech is not "introduced" until
+it's documented there.
