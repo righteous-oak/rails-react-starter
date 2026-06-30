@@ -80,6 +80,7 @@ A Rails 8 API + React 19 (Vite) starter. Read this before changing code, then th
 - Frontend: `web/CLAUDE.md` (added with the frontend)
 - Stack reference: `TECH_STACK.md`
 - API conventions: `docs/api-conventions.md`
+- Execution & review workflow: `docs/superpowers/execution-workflow.md`
 
 ## Stack
 See `TECH_STACK.md` for the authoritative list and per-tool deep dives.
