@@ -1,0 +1,17 @@
+# Ruby / Rails
+/backend/tmp/
+/backend/log/
+/backend/storage/
+/backend/vendor/bundle/
+/backend/.env
+/backend/coverage/
+# Node / web (added later)
+/web/node_modules/
+/web/.pnpm-store/
+/web/dist/
+# OS / editor
+.DS_Store
+*.code-workspace
+.mise.local.toml
+# scratch
+/.superpowers/
