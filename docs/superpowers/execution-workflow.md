@@ -24,14 +24,32 @@ next task does not start until the human merges the current one.
 Always specify the model explicitly on every dispatch. Hand inputs/outputs as **files**
 (briefs, reports, diff packages) so bulk text never lodges in the controller's context.
 
+## Tracking (GitHub Project)
+
+The detailed specs and plans stay in `docs/superpowers/` (source of truth). A **GitHub
+Project** board is the status/visibility layer on top — it does **not** duplicate the plan
+detail.
+
+- **Project:** "rails-react-starter — build" — user Project #3
+  (https://github.com/users/righteous-oak/projects/3).
+- **One issue per task**, titled `Plan N · Task M: <title>`, assigned to the plan's
+  **milestone** (`Plan N: …`), linking to the plan section (not copying it).
+- **Status columns:** `Todo` → `In Progress` → `Done`. Set a task `In Progress` when its branch
+  is cut; the per-task PR body includes **`Closes #<issue>`**, so merging closes the issue and
+  moves it to `Done`.
+- The board — not the ledger — is the human-facing status. `.superpowers/sdd/progress.md`
+  remains only crash-recovery scratch for the controller.
+
 ## Phase setup (once per plan)
 
 - Read the plan once. Run the `subagent-driven-development` **pre-flight plan review**: scan
   for tasks that contradict each other or the Global Constraints, and batch any conflicts to
   the human before starting.
 - Ensure `main` is pushed to `origin` (PR base).
-- Start/resume the progress ledger at `.superpowers/sdd/progress.md`. Tasks marked complete
-  there are DONE — never re-dispatch them (survives compaction).
+- Ensure the plan's tasks exist as issues on the **Project board** (one per task, under the
+  plan's milestone). Create them if a new plan was just authored.
+- Keep the `.superpowers/sdd/progress.md` ledger as crash-recovery scratch (survives
+  compaction); the board is the status source of truth.
 - Create one todo per task.
 
 ## Per-task pipeline
@@ -39,6 +57,7 @@ Always specify the model explicitly on every dispatch. Hand inputs/outputs as **
 For each task **N**, in plan order:
 
 ```
+0  Track         set the task's Project issue to In Progress
 1  Branch        git fetch origin; branch task-N-<slug> off origin/main
 2  Implement     fresh implementer: TDD, atomic commits, TECH_STACK upkeep  → specs pass
 3  Task review   spec compliance + code quality; fix loop until both pass
@@ -47,8 +66,8 @@ For each task **N**, in plan order:
 6  Red Team B    separate subagent, blind to A; also checks A's fixes for regressions
 7  Adjudicate B  evaluate, push back, apply warranted fixes
 8  Validate      independent validator: gates + the task's deliverable → PASS/FAIL
-9  PR + alert    push branch; open PR via gh; ALERT the human; surface unstaged plan/spec drift
-10 Gate          STOP. After the human merges, return to step 1 for task N+1 off updated main
+9  PR + alert    push branch; open PR via gh with "Closes #<issue>"; ALERT human; surface drift
+10 Gate          STOP. On merge the issue auto-closes → Done; then task N+1 off updated main
 ```
 
 ### 2 — Implement
