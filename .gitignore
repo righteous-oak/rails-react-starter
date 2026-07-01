@@ -1,0 +1,22 @@
+# Ruby / Rails
+/backend/tmp/
+/backend/log/
+/backend/storage/
+/backend/vendor/bundle/
+/backend/coverage/
+# Node / web (added later)
+/web/node_modules/
+/web/.pnpm-store/
+/web/dist/
+# Secrets — never commit
+/backend/config/master.key
+/backend/config/credentials/*.key
+.env
+.env.*
+!.env.example
+# OS / editor
+.DS_Store
+*.code-workspace
+.mise.local.toml
+# scratch
+/.superpowers/
